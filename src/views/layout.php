@@ -26,8 +26,7 @@
             <div class="fm-path" id="fm-current-file-path">No file selected</div>
             <div class="fm-main-btns">
                 <button class="fm-btn fm-btn-primary" id="fm-btn-save" disabled>Save (Ctrl+S)</button>
-                <button class="fm-btn" id="fm-btn-download" disabled>Download</button>
-                <button class="fm-btn" id="fm-btn-open" disabled>Open in new tab</button>
+                <button class="fm-btn" id="fm-btn-download" disabled style="display: none;">Download</button>                <button class="fm-btn" id="fm-btn-open" disabled>Open in new tab</button>
                 <button class="fm-btn" id="fm-btn-rename-file" disabled>Rename file</button>
                 <button class="fm-btn fm-btn-danger" id="fm-btn-delete-file" disabled>Delete file</button>
             </div>

@@ -39,6 +39,14 @@ class FileManagerModel
 
         $real = rtrim($real, DIRECTORY_SEPARATOR);
 
+        if (!empty(WHITE_LISTED_PATHS) && !$this->isPathInWhiteList($real)) {
+            throw new RuntimeException("Directory not allowed");
+        }
+
+        if (!empty(BLACK_LISTED_PATHS) && $this->isPathInBlackList($real)) {
+            throw new RuntimeException("Directory not allowed");
+        }
+
         if (strpos($real, $this->root) !== 0) {
             throw new RuntimeException("Path traversal attempt blocked");
         }
@@ -71,6 +79,14 @@ class FileManagerModel
             }
 
             $fullPath = $dir . DIRECTORY_SEPARATOR . $item;
+
+            if (!empty(WHITE_LISTED_PATHS) && !$this->isPathInWhiteList($fullPath)) {
+                continue;
+            }
+            if (!empty(BLACK_LISTED_PATHS) && $this->isPathInBlackList($fullPath)) {
+                continue;
+            }
+
             $rel = trim($relativePath === '' ? $item : $relativePath . '/' . $item, '/');
 
             if (is_dir($fullPath)) {
@@ -96,6 +112,70 @@ class FileManagerModel
             'directories' => $directories,
             'files' => $files,
         ];
+    }
+
+    // treats relative paths under root
+    protected function normalizePath(string $path): string
+    {
+        $path = $this->root . DIRECTORY_SEPARATOR . ltrim($path, DIRECTORY_SEPARATOR);
+
+        // Normalize slashes
+        $path = str_replace(['\\', '//'], DIRECTORY_SEPARATOR, $path);
+
+        // Treat relative whitelist entries as under $this->root
+        if ($path[0] !== DIRECTORY_SEPARATOR && strpos($path, $this->root) !== 0) {
+            $entry = rtrim($this->root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . ltrim($path, DIRECTORY_SEPARATOR);
+        }
+
+        $pathReal = realpath($path) ?: $path;
+        return rtrim($pathReal, DIRECTORY_SEPARATOR);
+    }
+
+    protected function isPathInWhiteList(string $path): bool
+    {
+        $pathReal = realpath($path) ?: $path;
+        $pathReal = rtrim($pathReal, DIRECTORY_SEPARATOR);
+
+        foreach (WHITE_LISTED_PATHS as $entry) {
+            if ($entry === '' || $entry === null) {
+                continue;
+            }
+
+            $entryReal = $this->normalizePath($entry);
+
+            // Direct match or path is inside the entry
+            if ($pathReal === $entryReal || strpos($pathReal, $entryReal . DIRECTORY_SEPARATOR) === 0) {
+                return true;
+            }
+
+            // Also allow if the entry is inside the path
+            if (strpos($entryReal . DIRECTORY_SEPARATOR, $pathReal) === 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    protected function isPathInBlackList(string $path): bool
+    {
+        $pathReal = realpath($path) ?: $path;
+        $pathReal = rtrim($pathReal, DIRECTORY_SEPARATOR);
+
+        foreach (BLACK_LISTED_PATHS as $entry) {
+            if ($entry === '' || $entry === null) {
+                continue;
+            }
+
+            $entryReal = $this->normalizePath($entry);
+
+            // Direct match or path is inside the entry
+            if ($pathReal === $entryReal || strpos($pathReal, $entryReal . DIRECTORY_SEPARATOR) === 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected function dirHasChildren(string $absolutePath): bool

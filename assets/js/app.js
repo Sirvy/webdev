@@ -150,6 +150,8 @@ async function fmApiPost(action, payload) {
     return json.data;
 }
 
+// Tree rendering
+
 function fmCreateNode(item) {
     const li = document.createElement('li');
     const isDir = item.type === 'dir';
@@ -171,8 +173,6 @@ function fmCreateNode(item) {
 
     const icon = document.createElement('span');
     icon.className = 'fm-icon';
-
-    console.log(item);
 
     if (isDir) {
         icon.textContent = '📁';
@@ -423,8 +423,6 @@ async function fmSaveCurrentFile() {
     }
 }
 
-
-
 async function fmCreateFile() {
     if (!fmSelectedFolder || !fmSelectedFolder.path) {
         return
@@ -570,6 +568,7 @@ function updateButtons() {
     const btnRenameFile = document.getElementById('fm-btn-rename-file');
     const btnDeleteFile = document.getElementById('fm-btn-delete-file');
     const btnSave = document.getElementById('fm-btn-save');
+    const btnOpenFile = document.getElementById('fm-btn-open');
 
     if (fmSelectedFolder.path) {
         if (btnNewFile) btnNewFile.disabled = false;
@@ -582,6 +581,7 @@ function updateButtons() {
         if (btnRenameFile) btnRenameFile.disabled = false;
         if (btnDeleteFile) btnDeleteFile.disabled = false;
         if (btnSave) btnSave.disabled = false;
+        if (btnOpenFile) btnOpenFile.disabled = false;
     }
 
     if (!fmSelectedFolder.path) {
@@ -595,6 +595,7 @@ function updateButtons() {
         if (btnRenameFile) btnRenameFile.disabled = true;
         if (btnDeleteFile) btnDeleteFile.disabled = true;
         if (btnSave) btnSave.disabled = true;
+        if (btnOpenFile) btnOpenFile.disabled = true;
     }
 }
 
@@ -607,6 +608,7 @@ function fmSetupUi() {
     const btnRenameFile = document.getElementById('fm-btn-rename-file');
     const btnDeleteFile = document.getElementById('fm-btn-delete-file');
     const btnSave = document.getElementById('fm-btn-save');
+    const btnOpenFile = document.getElementById('fm-btn-open');
 
     if (btnRefresh) btnRefresh.addEventListener('click', fmReloadTree);
     if (btnNewFile) btnNewFile.addEventListener('click', fmCreateFile);
@@ -616,6 +618,13 @@ function fmSetupUi() {
     if (btnRenameFile) btnRenameFile.addEventListener('click', fmRenameFile);
     if (btnDeleteFile) btnDeleteFile.addEventListener('click', fmDeleteFile);
     if (btnSave) btnSave.addEventListener('click', fmSaveCurrentFile);
+    if (btnOpenFile) btnOpenFile.addEventListener('click', function openInNewTab() {
+        if (!fmSelectedFile || !fmSelectedFile.path) {
+            return;
+        }
+
+        window.open('/' + fmSelectedFile.path, '_blank');
+    });
 
     // Ctrl+S to save
     document.addEventListener('keydown', (e) => {

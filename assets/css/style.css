@@ -249,7 +249,7 @@ body {
 @media (max-width: 800px) {
     .fm {
         grid-template-columns: 1fr;
-        grid-template-rows: 350px 0 1fr;
+        grid-template-rows: 300px 0 1fr;
         height: auto;
         max-height: none;
     }
@@ -284,25 +284,25 @@ body {
 
 /* ---- CUSTOM SIDEBAR SCROLLBAR ---- */
 
-.fm-tree {
+.fm-tree, .ace_scrollbar {
     scrollbar-width: thin;
     scrollbar-color: var(--border-accent) var(--border);
 }
 
-.fm-tree::-webkit-scrollbar {
+.fm-tree::-webkit-scrollbar, .ace_scrollbar::-webkit-scrollbar {
     width: 10px;
 }
 
-.fm-tree::-webkit-scrollbar-track {
-    background: var(--accent);
+.fm-tree::-webkit-scrollbar-track, .ace_scrollbar::-webkit-scrollbar-track {
+    background-color: var(--accent);
     border-radius: 10px;
 }
 
-.fm-tree::-webkit-scrollbar-thumb {
-    background: #999;
+.fm-tree::-webkit-scrollbar-thumb, .ace_scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--accent);
     border-radius: 10px;
 }
 
-.fm-tree::-webkit-scrollbar-thumb:hover {
-    background: #777;
+.fm-tree::-webkit-scrollbar-thumb:hover, .ace_scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: var(--accent);
 }
