@@ -623,7 +623,7 @@ function fmSetupUi() {
             return;
         }
 
-        window.open('/' + fmSelectedFile.path, '_blank');
+        window.open(FILE_PATH_PREFIX + '/' + fmSelectedFile.path, '_blank');
     });
 
     // Ctrl+S to save
